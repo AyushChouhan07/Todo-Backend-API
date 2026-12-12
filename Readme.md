@@ -1,18 +1,6 @@
 # Todo Backend API
 
-A RESTful API for managing todos, built with Node.js, Express.js, and MongoDB. This project provides CRUD operations for todos and follows a clean MVC architecture.
-
-## Features
-
-- Create a Todo
-- Get All Todos
-- Get Todo by ID
-- Update Todo
-- Delete Todo
-- MongoDB Integration
-- Express Routing
-- Error Handling
-- MVC Project Structure
+A RESTful CRUD API built with Node.js, Express, Mongoose, and MongoDB.
 
 ## Tech Stack
 
@@ -20,61 +8,26 @@ A RESTful API for managing todos, built with Node.js, Express.js, and MongoDB. T
 - Express.js
 - MongoDB
 - Mongoose
-- Nodemon
 - dotenv
+- Nodemon
 
-## Project Structure
-
-```
-Todo-Backend-API/
-│
-├── config/
-├── controllers/
-├── models/
-├── routes/
-├── .env
-├── .gitignore
-├── package.json
-├── server.js
-└── README.md
-```
-
-## Installation
-
-### Clone the Repository
-
-```bash
-git clone https://github.com/AyushChouhan07/Todo-Backend-API.git
-```
-
-### Navigate to Project Directory
-
-```bash
-cd Todo-Backend-API
-```
-
-### Install Dependencies
+## Setup
 
 ```bash
 npm install
+npm run dev
 ```
 
-### Create Environment Variables
-
-Create a `.env` file in the root directory:
+Create a `.env` file in the project root:
 
 ```env
 PORT=3000
-MONGODB_URL=your_mongodb_connection_string
+DATABASE_URL=<your-mongodb-connection-string>
 ```
 
-### Run the Server
-
-Development mode:
-
-```bash
-npm run dev
-```
+- `PORT` is optional and defaults to `4000`.
+- `DATABASE_URL` must point to a valid MongoDB database.
+- Keep `.env` private and never commit it to source control.
 
 Production mode:
 
@@ -82,79 +35,181 @@ Production mode:
 npm start
 ```
 
+Base URL:
+
+```text
+http://localhost:<PORT>/api/v1
+```
+
+## Todo Model
+
+The title field is named `tittle`.
+
+```json
+{
+  "_id": "<MongoDB ObjectId>",
+  "tittle": "Learn Express",
+  "description": "Complete the Express.js tutorial",
+  "CreatedAt": "<ISO date>",
+  "UpdatedAt": "<ISO date>",
+  "__v": 0
+}
+```
+
+| Field | Type | Required | Constraint |
+|---|---|---|---|
+| `tittle` | String | Yes | Maximum 50 characters |
+| `description` | String | Yes | Maximum 50 characters |
+| `CreatedAt` | Date | Generated | Defaults to current date/time |
+| `UpdatedAt` | Date | Generated | Defaults to current date/time |
+
 ## API Endpoints
 
 ### Create Todo
 
 ```http
-POST /api/todos
+POST /api/v1/createtodo
+Content-Type: application/json
 ```
-
-Request Body:
 
 ```json
 {
-  "title": "Learn Express",
-  "description": "Complete Express.js tutorial"
+  "tittle": "Learn Express",
+  "description": "Complete the Express.js tutorial"
+}
+```
+
+Response: `200 OK`
+
+```json
+{
+  "success": true,
+  "data": "<created todo object>",
+  "message": "entry created successfully"
 }
 ```
 
 ### Get All Todos
 
 ```http
-GET /api/todos
+GET /api/v1/gettodos
 ```
 
-### Get Todo By ID
+Response: `200 OK`
+
+```json
+{
+  "success": true,
+  "data": "<array of todo objects>",
+  "message": "entire todo data fetched"
+}
+```
+
+### Get Todo by ID
 
 ```http
-GET /api/todos/:id
+GET /api/v1/gettodobyid/:id
+```
+
+Success response: `200 OK`
+
+```json
+{
+  "success": true,
+  "data": "<todo object>",
+  "message": "Todo data by <id> fetched"
+}
+```
+
+Not-found response: `404 Not Found`
+
+```json
+{
+  "success": false,
+  "message": "no data found by given id"
+}
 ```
 
 ### Update Todo
 
 ```http
-PUT /api/todos/:id
+PUT /api/v1/updatetodobyid/:id
+Content-Type: application/json
 ```
-
-Request Body:
 
 ```json
 {
-  "title": "Updated Todo",
-  "description": "Updated Description"
+  "tittle": "Updated Todo",
+  "description": "Updated description"
+}
+```
+
+Response: `200 OK`
+
+```json
+{
+  "success": true,
+  "data": "<todo object before update>",
+  "message": "Todo data udated "
 }
 ```
 
 ### Delete Todo
 
 ```http
-DELETE /api/todos/:id
+DELETE /api/v1/deletetodobyid/:id
 ```
 
-## Sample Response
+Response: `200 OK`
 
 ```json
 {
-  "_id": "675xxxxxxxxxxxx",
-  "title": "Learn Express",
-  "description": "Complete Express.js tutorial",
-  "createdAt": "2026-12-12T10:00:00.000Z"
+  "success": true,
+  "message": "deleted succesfully"
 }
 ```
 
-## Future Improvements
+## Common Errors
 
-- User Authentication (JWT)
-- Todo Completion Status
-- Priority Levels
-- Due Dates
-- Pagination & Filtering
+Create/validation errors:
 
-## Author
+```json
+{
+  "success": false,
+  "data": "internal server error",
+  "message": "<Mongoose validation error>"
+}
+```
 
-Ayush Chouhan
+Server/database errors: `500 Internal Server Error`
 
-## License
+```json
+{
+  "success": false,
+  "message": "<error message>"
+}
+```
 
-This project is licensed under the MIT License.
+## Root Route
+
+```http
+GET /
+```
+
+Response:
+
+```html
+<h1>this is home page</h1>
+```
+
+## Project Files
+
+```text
+config/database.js
+controller/
+models/todo.js
+routes/todos.js
+index.js
+package.json
+.env
+```
